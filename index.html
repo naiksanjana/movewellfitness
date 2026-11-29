@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoveWell — Personal Wellness & Movement Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+
+    :root {
+      --bg-ivory: #FAF8F5;
+      --card-white: #FFFFFF;
+      --emerald-deep: #1B4D3E;
+      --emerald-mid: #2D6A4F;
+      --emerald-soft: #E8F3EE;
+      --terracotta: #D97757;
+      --terracotta-soft: #FDF0EC;
+      --sand-border: #EAE4DC;
+      --ink-dark: #1E2421;
+      --ink-muted: #5F6B65;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-ivory);
+      color: var(--ink-dark);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .serif-title {
+      font-family: 'Fraunces', serif;
+    }
+
+    /* Keyframe Animations */
+    @keyframes squatMotion {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(18px); }
+    }
+    @keyframes bridgeMotion {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(-6deg); }
+    }
+    @keyframes pressMotion {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-16px); }
+    }
+    @keyframes catCowMotion {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.86) translateY(4px); }
+    }
+    @keyframes danceSwayMotion {
+      0%, 100% { transform: translateX(-14px) rotate(-6deg) translateY(0px); }
+      25% { transform: translateX(0px) rotate(0deg) translateY(-10px); }
+      50% { transform: translateX(14px) rotate(6deg) translateY(0px); }
+      75% { transform: translateX(0px) rotate(0deg) translateY(-10px); }
+    }
+    @keyframes breathPulse {
+      0%, 100% { transform: scale(0.88); opacity: 0.78; }
+      40% { transform: scale(1.16); opacity: 1; }
+      70% { transform: scale(1.16); opacity: 0.95; }
+    }
+    @keyframes flameGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(217, 119, 87, 0.45)); }
+      50% { transform: scale(1.08) rotate(2deg); filter: drop-shadow(0 0 14px rgba(217, 119, 87, 0.8)); }
+    }
+    @keyframes badgeShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+
+    .anim-squat { animation: squatMotion 2.8s ease-in-out infinite; }
+    .anim-bridge { animation: bridgeMotion 3.2s ease-in-out infinite; }
+    .anim-press { animation: pressMotion 2.6s ease-in-out infinite; }
+    .anim-catcow { animation: catCowMotion 3.4s ease-in-out infinite; }
+    .anim-dance { animation: danceSwayMotion 2.0s ease-in-out infinite; }
+    .anim-breath { animation: breathPulse 14s ease-in-out infinite; }
+    .anim-flame { animation: flameGlow 2.2s ease-in-out infinite; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F2EDE6; }
+    ::-webkit-scrollbar-thumb { background: #C8BFB3; border-radius: 99px; }
+
+    .tab-active {
+      background-color: var(--emerald-deep);
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 14px rgba(27, 77, 62, 0.22);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Top App Header -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-[#EAE4DC]">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-[#1B4D3E] text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          M
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="serif-title text-xl font-bold tracking-tight text-[#1E2421]">MoveWell</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#1B4D3E]">Personal Studio</span>
+          </div>
+          <p class="text-xs text-[#5F6B65]" id="headerGreeting">Welcome back, Sanjana</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Interactive Header Streak Badge (Clickable) -->
+        <button onclick="openBadgesModal()" title="View Streaks & Badges" class="flex items-center gap-1.5 bg-gradient-to-r from-[#FDF0EC] to-white border border-[#F5D5CA] px-3.5 py-1.5 rounded-full text-xs font-bold text-[#B85435] shadow-xs hover:border-[#D97757] transition cursor-pointer">
+          <span class="anim-flame">🔥</span>
+          <span id="streakBadge">3 Day Streak</span>
+        </button>
+        <div class="hidden sm:flex items-center gap-1.5 bg-[#FAF8F5] border border-[#EAE4DC] text-[#1E2421] px-3 py-1.5 rounded-full text-xs font-semibold">
+          <span>🏋️‍♀️</span>
+          <span>3 kg Dumbbells</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-5xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
+      <button onclick="switchTab('today')" id="nav-today" class="tab-active px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition">
+        Today's Plan
+      </button>
+      <button onclick="switchTab('studio')" id="nav-studio" class="bg-white border border-[#EAE4DC] text-[#1E2421] px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition hover:bg-[#F3EFE9]">
+        Workouts, Dance & Videos
+      </button>
+      <button onclick="switchTab('meals')" id="nav-meals" class="bg-white border border-[#EAE4DC] text-[#1E2421] px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition hover:bg-[#F3EFE9]">
+        Indian & Goan Meals
+      </button>
+      <button onclick="switchTab('roadmap')" id="nav-roadmap" class="bg-white border border-[#EAE4DC] text-[#1E2421] px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition hover:bg-[#F3EFE9]">
+        28-Day Challenge
+      </button>
+      <button onclick="switchTab('summary')" id="nav-summary" class="bg-white border border-[#EAE4DC] text-[#1E2421] px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition hover:bg-[#F3EFE9]">
+        Weekly Summary & Backup
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- ==================== TAB 1: TODAY'S PLAN ==================== -->
+    <section id="view-today" class="space-y-6">
+
+      <!-- ==================== NEW: INTERACTIVE STREAK HERO CARD ==================== -->
+      <div class="bg-gradient-to-br from-white via-[#FAF8F5] to-[#FDF0EC]/50 rounded-3xl border border-[#F5D5CA] p-5 sm:p-6 shadow-sm relative overflow-hidden">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <!-- Left: Flame & Streak Counter -->
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#D97757] to-[#F4A261] flex items-center justify-center text-3xl shadow-md anim-flame shrink-0">
+              🔥
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#D97757]">Daily Habit Flame</span>
+                <span id="streakStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FDF0EC] text-[#B85435] border border-[#F5D5CA]">On Fire!</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-[#1E2421] mt-0.5">
+                <span id="streakCountHero">3</span> Days Active
+              </h2>
+              <p class="text-xs text-[#5F6B65]" id="streakEncouragementText">
+                You're in your peak habit zone, Sanjana! Keep your rhythm alive today.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Streak Stats & Actions -->
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <div class="bg-white border border-[#EAE4DC] rounded-2xl px-3.5 py-2 text-center shadow-xs">
+              <span class="text-[10px] uppercase font-bold text-[#5F6B65] block">Best Record</span>
+              <span class="text-sm font-extrabold text-[#1B4D3E]" id="bestStreakDisplay">7 Days 🏆</span>
+            </div>
+            <div class="bg-white border border-[#EAE4DC] rounded-2xl px-3.5 py-2 text-center shadow-xs" title="PCOS Rest Grace preserves your streak on low-energy or cycle days">
+              <span class="text-[10px] uppercase font-bold text-[#5F6B65] block">PCOS Grace Shield</span>
+              <span class="text-sm font-extrabold text-[#D97757]" id="streakFreezeDisplay">2 Freezes 🛡️</span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <button onclick="checkInStreakToday()" id="checkInStreakBtn" class="bg-[#D97757] hover:bg-[#c86646] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-xs flex items-center justify-center gap-1.5">
+                <span>⚡</span> Check-In Today
+              </button>
+              <button onclick="openBadgesModal()" class="text-[11px] font-bold text-[#1B4D3E] hover:underline text-center">
+                🎖️ View All Badges
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive 7-Day Rolling Streak Tracker Bar -->
+        <div class="mt-5 pt-4 border-t border-[#F2EDE6]">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold text-[#1E2421]">7-Day Habit Streak Rhythm</span>
+            <span class="text-[11px] text-[#5F6B65]" id="streakNextMilestoneText">Next Reward: <strong>🥈 7-Day Week Champion</strong> (3/7 days)</span>
+          </div>
+
+          <!-- 7-Day Rolling Day Chips -->
+          <div class="grid grid-cols-7 gap-2" id="streakWeekChipsGrid"></div>
+
+          <!-- Milestone Progress Bar -->
+          <div class="w-full h-2 bg-[#F2EDE6] rounded-full mt-3 overflow-hidden">
+            <div id="streakProgressBar" class="h-full bg-gradient-to-r from-[#D97757] to-[#1B4D3E] rounded-full transition-all duration-500" style="width: 43%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Morning Check-In & Energy-Adaptive Engine -->
+      <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#F2EDE6]">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Morning Check-In</span>
+            <h1 class="text-2xl font-bold text-[#1E2421] mt-0.5">How is your energy today?</h1>
+            <p class="text-xs text-[#5F6B65] mt-1">Your workout duration, dance cardio, and 3 kg dumbbell intensity auto-adjust based on your energy & cycle.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="cycleSelect" onchange="updateState('cycle', this.value)" class="text-xs font-semibold bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-3 py-2 text-[#1E2421] focus:outline-none focus:border-[#1B4D3E]">
+              <option value="Balanced">Cycle: Balanced / General</option>
+              <option value="Follicular">Cycle: Follicular (Rising Energy)</option>
+              <option value="Ovulatory">Cycle: Ovulatory (Peak Dance & Strength)</option>
+              <option value="Luteal">Cycle: Luteal (Steady & Grounded)</option>
+              <option value="Menstrual">Cycle: Menstrual (Gentle & Restorative)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Energy Slider -->
+        <div class="mt-4">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-xs font-semibold text-[#5F6B65]">Energy Level: <strong id="energyLabel" class="text-[#1B4D3E] text-sm">3 / 5 — Steady</strong></span>
+            <span id="durationBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#E8F3EE] text-[#1B4D3E]">25–30 min Recommended</span>
+          </div>
+          <input type="range" id="energySlider" min="1" max="5" value="3" oninput="updateEnergy(this.value)" class="w-full accent-[#1B4D3E] cursor-pointer h-2 bg-[#EAE4DC] rounded-lg" />
+          <div class="flex justify-between text-[11px] text-[#5F6B65] mt-1">
+            <span>1 · Exhausted</span>
+            <span>2 · Low</span>
+            <span>3 · Steady</span>
+            <span>4 · Strong</span>
+            <span>5 · Dance & Power</span>
+          </div>
+        </div>
+
+        <!-- Recommended Session Card -->
+        <div class="mt-5 bg-[#1B4D3E] text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span id="recCategoryBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15">Calisthenics + 3kg Dumbbells</span>
+              <span id="recDuration" class="text-xs text-emerald-200 font-medium">22 min</span>
+            </div>
+            <h2 id="recTitle" class="text-xl font-bold">20 min Calisthenics + 3kg Dumbbell Strength</h2>
+            <p id="recReason" class="text-xs text-emerald-100/90 leading-relaxed">Balanced full-body bodyweight & 3 kg dumbbell routine inspired by Akshaya Agnes (@movewithagnes).</p>
+          </div>
+          <div class="flex sm:flex-col gap-2 shrink-0">
+            <button onclick="openRecommendedWorkout()" class="bg-[#D97757] hover:bg-[#c86646] text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition shadow-sm">
+              Start Session →
+            </button>
+            <button onclick="markWorkoutComplete()" id="completeTodayBtn" class="bg-white/15 hover:bg-white/25 text-white font-semibold text-xs px-4 py-2 rounded-xl transition">
+              Mark Done ✓
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Habit & Goal Cards: Weight Goal, Steps, Sleep, Post-Meal Walk + Hydration -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- 1. Weight Goal & Achievement Tracker -->
+        <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Weight Goal Milestone</span>
+              <button onclick="toggleWeightEdit()" class="text-xs font-semibold text-[#D97757] hover:underline">Update Weight</button>
+            </div>
+            <div class="flex items-baseline gap-2 mt-2">
+              <span class="text-3xl font-extrabold text-[#1E2421]" id="currentWeightDisplay">64.0 kg</span>
+              <span class="text-xs text-[#5F6B65]">Target: <strong id="goalWeightDisplay">58.0 kg</strong></span>
+            </div>
+            <p class="text-xs font-semibold text-[#2D6A4F] mt-1" id="weightAchievementText">Achievement so far: 2.0 kg lost (33% of goal)</p>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-3 bg-[#F2EDE6] rounded-full mt-3 overflow-hidden">
+              <div id="weightProgressBar" class="h-full bg-gradient-to-r from-[#2D6A4F] to-[#D97757] rounded-full transition-all duration-500" style="width: 33%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-[#5F6B65] mt-1.5">
+              <span>Start: <span id="startWeightDisplay">66.0</span> kg</span>
+              <span id="remainingWeightText">6.0 kg to go</span>
+            </div>
+          </div>
+
+          <!-- Collapsible Weight Form -->
+          <div id="weightEditBox" class="hidden mt-4 pt-3 border-t border-[#F2EDE6] grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[10px] font-semibold text-[#5F6B65]">Start (kg)</label>
+              <input type="number" step="0.1" id="inputStartWeight" class="w-full mt-0.5 text-xs border border-[#EAE4DC] rounded-lg px-2 py-1.5" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-[#5F6B65]">Current (kg)</label>
+              <input type="number" step="0.1" id="inputCurrentWeight" class="w-full mt-0.5 text-xs border border-[#EAE4DC] rounded-lg px-2 py-1.5" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-[#5F6B65]">Goal (kg)</label>
+              <input type="number" step="0.1" id="inputGoalWeight" class="w-full mt-0.5 text-xs border border-[#EAE4DC] rounded-lg px-2 py-1.5" />
+            </div>
+            <button onclick="saveWeightGoal()" class="col-span-3 bg-[#1B4D3E] text-white text-xs font-semibold py-2 rounded-xl mt-1 hover:bg-[#2D6A4F] transition">
+              Save Weight Progress
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Daily Step Count & 10-Min Post-Meal Walk Timer -->
+        <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Daily Steps & Post-Meal Walk</span>
+              <span class="text-xs font-semibold text-[#5F6B65]">Goal: 8,000 steps</span>
+            </div>
+            <div class="flex items-baseline justify-between mt-2">
+              <div>
+                <span class="text-3xl font-extrabold text-[#1E2421]" id="stepsDisplay">4,500</span>
+                <span class="text-xs text-[#5F6B65]">steps today</span>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="addSteps(500)" class="px-2.5 py-1 rounded-lg bg-[#E8F3EE] text-[#1B4D3E] text-xs font-bold hover:bg-[#d7ebe2] transition">+500</button>
+                <button onclick="addSteps(1500)" class="px-2.5 py-1 rounded-lg bg-[#E8F3EE] text-[#1B4D3E] text-xs font-bold hover:bg-[#d7ebe2] transition">+1,500</button>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-[#F2EDE6] rounded-full mt-2.5 overflow-hidden">
+              <div id="stepsProgressBar" class="h-full bg-[#1B4D3E] rounded-full transition-all" style="width: 56%"></div>
+            </div>
+          </div>
+
+          <!-- 10-Minute Post-Meal Walk Timer -->
+          <div class="mt-4 pt-3 border-t border-[#F2EDE6] flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-[#1E2421]">10-Min Post-Meal Walk</p>
+              <p class="text-[11px] text-[#5F6B65]">Supports steady post-meal blood sugar</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="walkTimerDisplay" class="font-mono text-sm font-bold text-[#1B4D3E] bg-[#FAF8F5] px-2.5 py-1 rounded-lg border border-[#EAE4DC]">10:00</span>
+              <button onclick="toggleWalkTimer()" id="walkTimerBtn" class="bg-[#D97757] hover:bg-[#c86646] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                Start
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Sleep Target Logger -->
+        <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Sleep Target (7.5 – 8 hrs)</span>
+            <span id="sleepBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E8F3EE] text-[#1B4D3E]">On Track</span>
+          </div>
+          <div class="flex items-center justify-between mt-3">
+            <div>
+              <span class="text-3xl font-extrabold text-[#1E2421]" id="sleepDisplay">7.5</span>
+              <span class="text-xs text-[#5F6B65]">hours logged last night</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="adjustSleep(-0.5)" class="w-8 h-8 rounded-full border border-[#EAE4DC] font-bold text-sm hover:bg-[#FAF8F5] transition">−</button>
+              <button onclick="adjustSleep(0.5)" class="w-8 h-8 rounded-full bg-[#1B4D3E] text-white font-bold text-sm hover:bg-[#2D6A4F] transition">+</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#5F6B65] mt-2.5">Consistent 7.5+ hours of sleep helps regulate appetite signals, insulin, and cortisol recovery.</p>
+        </div>
+
+        <!-- 4. Hydration Tracker -->
+        <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Daily Hydration</span>
+            <span class="text-xs font-semibold text-[#1B4D3E]" id="waterCountText">5 / 8 Glasses (2.0 L)</span>
+          </div>
+          <div class="grid grid-cols-8 gap-2 mt-3" id="waterGlassesGrid"></div>
+          <p class="text-[11px] text-[#5F6B65] mt-2.5">Tap a glass to log water, coconut water, or warm jeera-cinnamon infusion.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WORKOUTS, DANCE & ANIMATED STUDIO ==================== -->
+    <section id="view-studio" class="hidden space-y-6">
+
+      <!-- Embedded @movewithagnes Video Player -->
+      <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#D97757]">Curated @movewithagnes & Custom Studio</span>
+            <h2 class="text-xl font-bold text-[#1E2421]" id="activeVideoTitle">20 min Calisthenics + 3kg Dumbbell Strength</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleCustomWorkoutForm()" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-[#1B4D3E] text-white hover:bg-[#2D6A4F] transition">
+              + Add Custom Workout
+            </button>
+            <a id="youtubeFallbackLink" href="https://www.youtube.com/watch?v=Jyxq5fkOg5s" target="_blank" rel="noopener" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-[#FAF8F5] border border-[#EAE4DC] hover:bg-[#F2EDE6] text-[#1E2421] shrink-0">
+              Open on YouTube ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Custom Workout Creator Form -->
+        <div id="customWorkoutFormBox" class="hidden mb-5 p-4 sm:p-5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#1B4D3E]">Save Your Own Workout or YouTube Video</h3>
+            <button onclick="toggleCustomWorkoutForm()" class="text-xs text-[#5F6B65] hover:text-[#1E2421]">✕ Close</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="text-[11px] font-semibold text-[#5F6B65]">Workout Title *</label>
+              <input type="text" id="cwTitle" placeholder="e.g., 25 min Bollywood Dance Cardio or 3kg Arm Circuit" class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#1B4D3E]" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-[#5F6B65]">Category</label>
+              <select id="cwCategory" class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none">
+                <option value="Dance">💃 Dance & Cardio</option>
+                <option value="Calisthenics">Calisthenics + 3kg</option>
+                <option value="Pilates">Mat Pilates + 3kg</option>
+                <option value="Yoga">Yoga & Mobility</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="text-[11px] font-semibold text-[#5F6B65]">Duration</label>
+              <input type="text" id="cwDuration" placeholder="e.g., 25 min" class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#1B4D3E]" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-[11px] font-semibold text-[#5F6B65]">YouTube Video Link (Optional)</label>
+              <input type="url" id="cwUrl" placeholder="https://www.youtube.com/watch?v=... or leave blank for timer-only" class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#1B4D3E]" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-[#5F6B65]">Exercises / Notes</label>
+            <input type="text" id="cwDesc" placeholder="e.g., 3 sets × 12 reps squats, lunges, 3kg shoulder press..." class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#1B4D3E]" />
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button onclick="saveCustomWorkout()" class="bg-[#D97757] hover:bg-[#c86646] text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+              Save to My Library ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive Video Frame -->
+        <div id="videoPlayerWrapper" class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-inner">
+          <iframe id="workoutIframe" class="w-full h-full" src="https://www.youtube-nocookie.com/embed/Jyxq5fkOg5s" title="MoveWell Workout Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div id="customRoutineBanner" class="hidden rounded-2xl bg-[#E8F3EE] border border-[#2D6A4F]/30 p-5 text-center space-y-1">
+          <span class="text-xs font-bold uppercase tracking-wider text-[#1B4D3E]">Custom Routine Active</span>
+          <h3 id="customRoutineBannerTitle" class="text-lg font-bold text-[#1E2421]"></h3>
+          <p id="customRoutineBannerDesc" class="text-xs text-[#5F6B65]"></p>
+          <p class="text-[11px] text-[#2D6A4F] pt-1">Use the Animated Form Guide & 40s/20s Interval Timer below to pace your session!</p>
+        </div>
+
+        <!-- Filter Pills & Video Cards -->
+        <div class="flex gap-2 overflow-x-auto py-4">
+          <button onclick="filterWorkouts('All')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1B4D3E] text-white">All Mix</button>
+          <button onclick="filterWorkouts('Custom')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FAF8F5] border border-[#EAE4DC]">★ My Custom</button>
+          <button onclick="filterWorkouts('Dance')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FAF8F5] border border-[#EAE4DC]">💃 Dance & Cardio</button>
+          <button onclick="filterWorkouts('Calisthenics')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FAF8F5] border border-[#EAE4DC]">Calisthenics + 3kg</button>
+          <button onclick="filterWorkouts('Pilates')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FAF8F5] border border-[#EAE4DC]">Mat Pilates + 3kg</button>
+          <button onclick="filterWorkouts('Yoga')" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FAF8F5] border border-[#EAE4DC]">Yoga & Mobility</button>
+        </div>
+
+        <div id="videoCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Interactive Animated Form Coach & Interval Timer -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <!-- Animated Exercise Form Visualizer -->
+        <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Animated Form Guide</span>
+              <h3 class="text-lg font-bold text-[#1E2421]" id="animMoveTitle">3 kg Dumbbell Goblet Squat</h3>
+            </div>
+            <select id="animMoveSelect" onchange="changeAnimatedMove(this.value)" class="text-xs font-semibold bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl px-2.5 py-1.5">
+              <option value="squat">Calisthenics: 3kg Goblet Squat</option>
+              <option value="dance">Dance: Side-Step & Arm Flow</option>
+              <option value="bridge">Pilates: Weighted Glute Bridge</option>
+              <option value="press">Pilates/Strength: 3kg Overhead Press</option>
+              <option value="catcow">Yoga: Flowing Cat-Cow Mobility</option>
+            </select>
+          </div>
+
+          <!-- Animated SVG Stage -->
+          <div class="bg-[#FAF8F5] border border-[#EAE4DC] rounded-2xl h-52 flex flex-col items-center justify-center relative overflow-hidden">
+            <svg id="exerciseSvg" viewBox="0 0 220 160" class="w-52 h-40">
+              <!-- Mat Line -->
+              <line x1="25" y1="142" x2="195" y2="142" stroke="#D5CEC4" stroke-width="4" stroke-linecap="round" />
+              <g id="svgFigureGroup" class="anim-squat">
+                <!-- Head -->
+                <circle cx="110" cy="36" r="12" fill="#1B4D3E" />
+                <!-- Torso -->
+                <rect x="98" y="52" width="24" height="44" rx="10" fill="#2D6A4F" />
+                <!-- 3kg Dumbbells / Hands -->
+                <rect x="82" y="64" width="16" height="8" rx="3" fill="#D97757" />
+                <rect x="122" y="64" width="16" height="8" rx="3" fill="#D97757" />
+                <!-- Legs -->
+                <line x1="103" y1="96" x2="94" y2="138" stroke="#1E2421" stroke-width="7" stroke-linecap="round" />
+                <line x1="117" y1="96" x2="126" y2="138" stroke="#1E2421" stroke-width="7" stroke-linecap="round" />
+              </g>
+            </svg>
+            <span class="text-[11px] font-semibold text-[#5F6B65] mt-1 px-2 text-center" id="animCueText">Hold one 3 kg dumbbell at chest · Hips back · 3 sets × 12 reps</span>
+          </div>
+
+          <!-- Interval Timer -->
+          <div class="mt-4 flex items-center justify-between bg-[#E8F3EE] rounded-2xl p-3.5">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-[#1B4D3E]" id="intervalPhaseLabel">WORK INTERVAL (40s)</span>
+              <div class="font-mono text-2xl font-extrabold text-[#1E2421]" id="intervalClock">00:40</div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="toggleIntervalTimer()" id="intervalStartBtn" class="bg-[#1B4D3E] text-white text-xs font-semibold px-4 py-2 rounded-xl hover:bg-[#2D6A4F] transition">Start</button>
+              <button onclick="resetIntervalTimer()" class="bg-white text-[#1E2421] text-xs font-semibold px-3 py-2 rounded-xl border border-[#EAE4DC] hover:bg-[#FAF8F5] transition">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pranayama & Nervous System Reset Breathing Orb -->
+        <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Stress & Cool-Down Reset</span>
+            <h3 class="text-lg font-bold text-[#1E2421]">4-4-6-2 Guided Pranayama</h3>
+            <p class="text-xs text-[#5F6B65] mt-1">Follow the expanding orb for 2 minutes after dance or strength sessions to lower heart rate and reduce stress cortisol.</p>
+          </div>
+
+          <div class="my-4 h-48 flex flex-col items-center justify-center relative">
+            <div class="w-32 h-32 rounded-full bg-gradient-to-tr from-[#1B4D3E] to-[#52B788] anim-breath flex items-center justify-center text-white text-center shadow-lg">
+              <span class="text-xs font-bold tracking-wide px-2" id="breathPrompt">Inhale 4s · Hold 4s · Exhale 6s</span>
+            </div>
+          </div>
+
+          <div class="bg-[#FAF8F5] border border-[#EAE4DC] rounded-2xl p-3 text-xs text-[#5F6B65]">
+            <strong class="text-[#1E2421]">Tip:</strong> Pair 5 rounds of slow nasal breathing with <em>Viparita Karani</em> (Legs-Up-The-Wall) after high-energy dance workouts.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: INDIAN & GOAN MEALS ==================== -->
+    <section id="view-meals" class="hidden space-y-6">
+
+      <!-- Balanced Indian Thali Visual & Summary -->
+      <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row items-center gap-6">
+          <!-- Thali Plate SVG -->
+          <div class="shrink-0 text-center">
+            <svg viewBox="0 0 180 180" class="w-40 h-40 mx-auto">
+              <circle cx="90" cy="90" r="84" fill="#FAF8F5" stroke="#D5CEC4" stroke-width="4" />
+              <!-- 50% Sabzi & Fiber (Left Half) -->
+              <path d="M90,12 A78,78 0 0,0 90,168 Z" fill="#2D6A4F" opacity="0.88" />
+              <!-- 25% Protein (Top Right) -->
+              <path d="M90,90 L90,12 A78,78 0 0,1 168,90 Z" fill="#D97757" opacity="0.9" />
+              <!-- 25% Whole Grains / Ukda Rice / Millets (Bottom Right) -->
+              <path d="M90,90 L168,90 A78,78 0 0,1 90,168 Z" fill="#E9C46A" opacity="0.92" />
+              <text x="50" y="94" fill="white" font-size="10" font-weight="bold" text-anchor="middle">50% Sabzi</text>
+              <text x="125" y="62" fill="white" font-size="10" font-weight="bold" text-anchor="middle">25% Protein</text>
+              <text x="125" y="128" fill="#1E2421" font-size="10" font-weight="bold" text-anchor="middle">25% Grains</text>
+            </svg>
+            <span class="text-[11px] font-semibold text-[#5F6B65]">Balanced Indian & Goan Thali</span>
+          </div>
+
+          <div class="flex-1 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Coastal Goan & Vegetarian Indian Nutrition</span>
+                <h2 class="text-2xl font-bold text-[#1E2421]">Today's Personalized Meal Swapper</h2>
+              </div>
+              <button onclick="toggleCustomMealForm()" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-[#1B4D3E] text-white hover:bg-[#2D6A4F] transition shrink-0">
+                + Add Custom Indian Meal
+              </button>
+            </div>
+            <p class="text-xs text-[#5F6B65] leading-relaxed">Includes regional coastal dishes, vegetarian protein staples, and your own saved homemade recipes. Tap <strong>Swap Meal</strong> on any slot to cycle through options.</p>
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <div class="bg-[#FAF8F5] border border-[#EAE4DC] rounded-2xl p-3">
+                <span class="text-[11px] text-[#5F6B65]">Daily Target</span>
+                <p class="text-sm font-extrabold text-[#1E2421]" id="totalMealCals">~1,520 kcal</p>
+              </div>
+              <div class="bg-[#FAF8F5] border border-[#EAE4DC] rounded-2xl p-3">
+                <span class="text-[11px] text-[#5F6B65]">Protein Focus</span>
+                <p class="text-sm font-extrabold text-[#1B4D3E]" id="totalMealProtein">78g Protein</p>
+              </div>
+              <div class="bg-[#FAF8F5] border border-[#EAE4DC] rounded-2xl p-3">
+                <span class="text-[11px] text-[#5F6B65]">Meals Checked</span>
+                <p class="text-sm font-extrabold text-[#D97757]" id="mealsCheckedCount">0 / 4 Done</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Meal Creator Form -->
+        <div id="customMealFormBox" class="hidden mt-5 pt-5 border-t border-[#F2EDE6]">
+          <div class="p-4 sm:p-5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-[#1B4D3E]">Save Your Own Indian / Goan Dish</h3>
+              <button onclick="toggleCustomMealForm()" class="text-xs text-[#5F6B65] hover:text-[#1E2421]">✕ Close</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="text-[11px] font-semibold text-[#5F6B65]">Meal Slot</label>
+                <select id="cmSlot" class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none">
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Snack">Snack</option>
+                  <option value="Dinner">Dinner</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-[11px] font-semibold text-[#5F6B65]">Dish Name *</label>
+                <input type="text" id="cmName" placeholder="e.g., Goan Prawn Curry + 1 Cup Red Ukda Rice + Salad" class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#1B4D3E]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="text-[11px] font-semibold text-[#5F6B65]">Dietary Tag</label>
+                <select id="cmTag" class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none">
+                  <option value="Coastal Goan">Coastal Goan</option>
+                  <option value="Vegetarian">Vegetarian</option>
+                  <option value="High-Protein">High-Protein</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-[#5F6B65]">Est. Calories (kcal)</label>
+                <input type="number" id="cmKcal" placeholder="e.g., 420" class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#1B4D3E]" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-[#5F6B65]">Est. Protein (g)</label>
+                <input type="number" id="cmProtein" placeholder="e.g., 24" class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#1B4D3E]" />
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-[#5F6B65]">Ingredients / Prep Note</label>
+              <input type="text" id="cmNote" placeholder="e.g., Made with coconut milk, kokum, and side of sautéed French beans" class="w-full mt-1 text-xs bg-white border border-[#EAE4DC] rounded-xl px-3 py-2 focus:outline-none focus:border-[#1B4D3E]" />
+            </div>
+            <div class="flex justify-end pt-1">
+              <button onclick="saveCustomMeal()" class="bg-[#D97757] hover:bg-[#c86646] text-white text-xs font-semibold px-4 py-2 rounded-xl transition">
+                Save & Select This Meal ✓
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Meal Slot Cards -->
+      <div id="mealSlotsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 4: 28-DAY CHALLENGE & SCHEDULE EDITOR ==================== -->
+    <section id="view-roadmap" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Personalized 4-Week Journey</span>
+            <h2 class="text-2xl font-bold text-[#1E2421]">28-Day Adaptive Roadmap</h2>
+            <p class="text-xs text-[#5F6B65] mt-1">
+              Click the check circle to mark complete, or click <strong>Edit</strong> on any day to customize its title, focus, duration, and notes!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openBatchScheduleModal()" class="text-xs font-semibold px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#EAE4DC] text-[#1E2421] hover:bg-[#F2EDE6] transition">
+              ⚙ Apply Weekly Pattern
+            </button>
+            <div class="bg-[#E8F3EE] text-[#1B4D3E] px-3.5 py-2 rounded-xl text-xs font-bold">
+              Completed: <span id="roadmapProgressCount">1</span> / 28 Days
+            </div>
+          </div>
+        </div>
+
+        <!-- 28-Day Grid -->
+        <div id="roadmapGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: WEEKLY SUMMARY & DATA BACKUP ==================== -->
+    <section id="view-summary" class="hidden space-y-6">
+
+      <!-- Weekly Analytics Overview Card -->
+      <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#F2EDE6]">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Weekly Insights</span>
+            <h2 class="text-2xl font-bold text-[#1E2421]">7-Day Wellness Summary</h2>
+            <p class="text-xs text-[#5F6B65] mt-1">Review your consistency, movement rhythm, hydration, and weight trends.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-[#E8F3EE] text-[#1B4D3E]" id="weeklyGradeBadge">
+              🌿 Consistent Flow (85%)
+            </span>
+          </div>
+        </div>
+
+        <!-- 4 Metric Progress Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-4">
+          <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC]">
+            <span class="text-[11px] font-semibold text-[#5F6B65]">Workouts Finished</span>
+            <div class="flex items-baseline gap-1 mt-1">
+              <span class="text-2xl font-extrabold text-[#1E2421]" id="sumWorkoutsDone">5</span>
+              <span class="text-xs text-[#5F6B65]">/ 7 days</span>
+            </div>
+            <p class="text-[10px] text-[#2D6A4F] mt-1 font-semibold">Great muscle recovery</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC]">
+            <span class="text-[11px] font-semibold text-[#5F6B65]">Steps Total</span>
+            <div class="flex items-baseline gap-1 mt-1">
+              <span class="text-2xl font-extrabold text-[#1E2421]" id="sumTotalSteps">38.5k</span>
+              <span class="text-xs text-[#5F6B65]">steps</span>
+            </div>
+            <p class="text-[10px] text-[#2D6A4F] mt-1 font-semibold">Avg 5.5k / day</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC]">
+            <span class="text-[11px] font-semibold text-[#5F6B65]">Sleep Average</span>
+            <div class="flex items-baseline gap-1 mt-1">
+              <span class="text-2xl font-extrabold text-[#1E2421]" id="sumAvgSleep">7.6</span>
+              <span class="text-xs text-[#5F6B65]">hrs/night</span>
+            </div>
+            <p class="text-[10px] text-[#1B4D3E] mt-1 font-semibold">Target achieved ✓</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC]">
+            <span class="text-[11px] font-semibold text-[#5F6B65]">Weight Change</span>
+            <div class="flex items-baseline gap-1 mt-1">
+              <span class="text-2xl font-extrabold text-[#D97757]" id="sumWeightDiff">−2.0</span>
+              <span class="text-xs text-[#5F6B65]">kg total</span>
+            </div>
+            <p class="text-[10px] text-[#D97757] mt-1 font-semibold">Steady healthy rate</p>
+          </div>
+        </div>
+
+        <!-- Weekly Reflection Notes -->
+        <div class="mt-5 pt-4 border-t border-[#F2EDE6]">
+          <label class="text-xs font-bold text-[#1E2421] block mb-1">Weekly Personal Reflection (Symptoms, Mood, Energy)</label>
+          <textarea id="weeklyNotesInput" onchange="saveWeeklyNotes(this.value)" rows="3" placeholder="e.g., Felt less bloating this week after taking the 10-min post-meal walks. 3kg dumbbell arm exercises felt smooth! Energy was higher during the follicular phase." class="w-full text-xs p-3 rounded-2xl border border-[#EAE4DC] bg-[#FAF8F5] focus:outline-none focus:border-[#1B4D3E] text-[#1E2421]"></textarea>
+          <p class="text-[11px] text-[#5F6B65] mt-1">Auto-saved to your personal profile.</p>
+        </div>
+      </div>
+
+      <!-- Backup, Export & Restore Management -->
+      <div class="bg-white rounded-3xl border border-[#EAE4DC] p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#D97757]">Data Protection & Transfer</span>
+          <h3 class="text-xl font-bold text-[#1E2421]">Export & Restore MoveWell Data</h3>
+          <p class="text-xs text-[#5F6B65] mt-0.5">
+            Download a backup file of your custom workouts, custom meals, milestone weights, and 28-day schedule so you never lose your progress.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+          <!-- 1. Download Backup -->
+          <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-xs text-[#1E2421]">1. Export JSON Backup</h4>
+              <p class="text-[11px] text-[#5F6B65] mt-1">Save a downloadable JSON copy of all your tracked data and schedules.</p>
+            </div>
+            <button onclick="exportBackupData()" class="bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+              <span>📥</span> Download Backup File
+            </button>
+          </div>
+
+          <!-- 2. Import Restore -->
+          <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-xs text-[#1E2421]">2. Restore from Backup</h4>
+              <p class="text-[11px] text-[#5F6B65] mt-1">Upload a previously saved `.json` file to restore all routines and progress.</p>
+            </div>
+            <div>
+              <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importBackupData(event)" />
+              <button onclick="document.getElementById('importFileInput').click()" class="w-full bg-white hover:bg-[#F2EDE6] border border-[#EAE4DC] text-[#1E2421] text-xs font-semibold py-2 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                <span>📤</span> Choose File to Restore
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Reset Defaults -->
+          <div class="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] flex flex-col justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-xs text-[#1E2421]">3. Reset to Studio Defaults</h4>
+              <p class="text-[11px] text-[#5F6B65] mt-1">Clears custom additions and resets to baseline Akshaya Agnes workouts.</p>
+            </div>
+            <button onclick="resetToDefaults()" class="bg-[#FDF0EC] hover:bg-[#fae2db] border border-[#F5D5CA] text-[#B85435] text-xs font-semibold py-2 px-3 rounded-xl transition">
+              Reset All Data
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: STREAK & MILESTONES SHOWCASE ==================== -->
+  <div id="badgesModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-[#EAE4DC] max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F2EDE6]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#D97757] to-[#F4A261] flex items-center justify-center text-xl shadow-xs">
+            🏆
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#D97757]">Milestone Trophy Room</span>
+            <h3 class="text-xl font-bold text-[#1E2421]">MoveWell Habit Badges</h3>
+          </div>
+        </div>
+        <button onclick="closeBadgesModal()" class="text-[#5F6B65] hover:text-[#1E2421] text-base font-bold">✕</button>
+      </div>
+
+      <!-- Current Streak Spotlight -->
+      <div class="bg-gradient-to-r from-[#1B4D3E] to-[#2D6A4F] text-white rounded-2xl p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl anim-flame">🔥</span>
+          <div>
+            <p class="text-xs text-emerald-200 uppercase font-bold tracking-wider">Current Rhythm</p>
+            <h4 class="text-xl font-extrabold" id="modalStreakHighlight">3 Days Active Streak</h4>
+          </div>
+        </div>
+        <button onclick="checkInStreakToday()" class="bg-[#D97757] hover:bg-[#c86646] text-white font-bold text-xs px-4 py-2 rounded-xl transition shadow-xs">
+          + Check In Today
+        </button>
+      </div>
+
+      <!-- Badges Showcase Grid -->
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F] mb-3">Earned & Upcoming Milestones</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="badgesGrid">
+          <!-- Dynamically populated badges -->
+        </div>
+      </div>
+
+      <!-- PCOS Rest Grace Policy Explanation -->
+      <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#EAE4DC] text-xs text-[#5F6B65] flex items-start gap-2.5">
+        <span class="text-lg">🛡️</span>
+        <div>
+          <strong class="text-[#1E2421]">PCOS Rest & Grace Policy:</strong>
+          <p class="mt-0.5 leading-relaxed">
+            MoveWell is built for sustainable wellness, not punishment. If you log a 1 or 2 energy day or are in your menstrual phase, a 10-minute post-meal walk or restorative yoga preserves your streak intact without resetting!
+          </p>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="closeBadgesModal()" class="bg-[#1B4D3E] text-white text-xs font-semibold px-5 py-2.5 rounded-xl hover:bg-[#2D6A4F] transition">
+          Close Showcase
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT DAY SCHEDULE ==================== -->
+  <div id="editDayModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-[#EAE4DC] max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F2EDE6]">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Customize Day Schedule</span>
+          <h3 class="text-lg font-bold text-[#1E2421]" id="modalDayTitle">Edit Day 1</h3>
+        </div>
+        <button onclick="closeEditDayModal()" class="text-[#5F6B65] hover:text-[#1E2421] text-sm font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="modalDayIndex" />
+
+      <div>
+        <label class="text-[11px] font-semibold text-[#5F6B65]">Focus Title *</label>
+        <input type="text" id="modalFocusInput" class="w-full mt-1 text-xs border border-[#EAE4DC] rounded-xl px-3 py-2 bg-[#FAF8F5] focus:outline-none focus:border-[#1B4D3E]" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] font-semibold text-[#5F6B65]">Routine Category</label>
+          <select id="modalCategoryInput" class="w-full mt-1 text-xs border border-[#EAE4DC] rounded-xl px-3 py-2 bg-[#FAF8F5] focus:outline-none">
+            <option value="Calisthenics">Calisthenics + 3kg</option>
+            <option value="Dance">💃 Dance & Cardio</option>
+            <option value="Pilates">Mat Pilates + 3kg</option>
+            <option value="Yoga">Yoga & Mobility</option>
+            <option value="Recovery">Active Recovery / Walk</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-semibold text-[#5F6B65]">Estimated Duration</label>
+          <input type="text" id="modalDurationInput" placeholder="e.g. 25 min" class="w-full mt-1 text-xs border border-[#EAE4DC] rounded-xl px-3 py-2 bg-[#FAF8F5] focus:outline-none focus:border-[#1B4D3E]" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] font-semibold text-[#5F6B65]">Target Activity / Specific Exercises</label>
+        <input type="text" id="modalActivityInput" placeholder="e.g. 3kg Goblet Squats, Lunges, 8k Steps" class="w-full mt-1 text-xs border border-[#EAE4DC] rounded-xl px-3 py-2 bg-[#FAF8F5] focus:outline-none focus:border-[#1B4D3E]" />
+      </div>
+
+      <div>
+        <label class="text-[11px] font-semibold text-[#5F6B65]">Personal Notes</label>
+        <textarea id="modalNotesInput" rows="2" placeholder="e.g. Drink extra water after workout; low impact on knees." class="w-full mt-1 text-xs border border-[#EAE4DC] rounded-xl px-3 py-2 bg-[#FAF8F5] focus:outline-none focus:border-[#1B4D3E]"></textarea>
+      </div>
+
+      <div class="flex items-center justify-between pt-2">
+        <label class="flex items-center gap-2 text-xs font-semibold text-[#1E2421] cursor-pointer">
+          <input type="checkbox" id="modalCompletedCheck" class="rounded accent-[#1B4D3E] w-4 h-4 cursor-pointer" />
+          <span>Mark as Completed ✓</span>
+        </label>
+        <div class="flex gap-2">
+          <button onclick="closeEditDayModal()" class="text-xs font-semibold px-4 py-2 rounded-xl border border-[#EAE4DC] hover:bg-[#FAF8F5]">Cancel</button>
+          <button onclick="saveDayModalChanges()" class="bg-[#1B4D3E] hover:bg-[#2D6A4F] text-white text-xs font-semibold px-4 py-2 rounded-xl transition">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BATCH WEEKLY PATTERN ==================== -->
+  <div id="batchPatternModal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-[#EAE4DC] max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[#F2EDE6]">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">Weekly Template Generator</span>
+          <h3 class="text-lg font-bold text-[#1E2421]">Apply 7-Day Pattern Across 28 Days</h3>
+        </div>
+        <button onclick="closeBatchScheduleModal()" class="text-[#5F6B65] hover:text-[#1E2421] text-sm font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-[#5F6B65]">Customize the repeating 7-day template below. It will re-populate all 4 weeks of your challenge while preserving completed checkmarks.</p>
+
+      <div class="space-y-2 text-xs" id="batchPatternInputs">
+        <!-- 7 Days Inputs dynamically generated -->
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeBatchScheduleModal()" class="text-xs font-semibold px-4 py-2 rounded-xl border border-[#EAE4DC] hover:bg-[#FAF8F5]">Cancel</button>
+        <button onclick="applyBatchPattern()" class="bg-[#D97757] hover:bg-[#c86646] text-white text-xs font-semibold px-4 py-2 rounded-xl transition">Apply to 28 Days</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA & PERSONALIZED CONFIGURATION ====================
+    const BASE_WORKOUT_LIBRARY = [
+      {
+        id: "w1",
+        category: "Calisthenics",
+        title: "20 min Calisthenics + 3kg Dumbbell Strength",
+        duration: "22 min",
+        energyMin: 3,
+        videoId: "Jyxq5fkOg5s",
+        url: "https://www.youtube.com/watch?v=Jyxq5fkOg5s",
+        moveKey: "squat",
+        desc: "Bodyweight squats, lunges, and upper-body sculpting using your 3 kg dumbbells."
+      },
+      {
+        id: "w6",
+        category: "Dance",
+        title: "30 min Dancer Workout | Total Body Sculpting",
+        duration: "30 min",
+        energyMin: 4,
+        videoId: "cwM4vZIu6x8",
+        url: "https://www.youtube.com/watch?v=cwM4vZIu6x8",
+        moveKey: "dance",
+        desc: "Ballet-inspired full-body dancer cardio & sculpting by Akshaya Agnes (@movewithagnes) — fun, rhythmic, and beginner-friendly."
+      },
+      {
+        id: "w7",
+        category: "Dance",
+        title: "26 min Low-Impact Aerobic Dance & Cardio Burn",
+        duration: "26 min",
+        energyMin: 3,
+        videoId: "jh3XfdCfIkw",
+        url: "https://www.youtube.com/watch?v=jh3XfdCfIkw",
+        moveKey: "dance",
+        desc: "Upbeat, no-repeat rhythmic cardio steps to lift your mood and boost daily step count."
+      },
+      {
+        id: "w2",
+        category: "Pilates",
+        title: "20 min Full Body Pilates Burn & Core",
+        duration: "21 min",
+        energyMin: 3,
+        videoId: "1XHG7EIxxJI",
+        url: "https://www.youtube.com/watch?v=1XHG7EIxxJI",
+        moveKey: "bridge",
+        desc: "Low-impact mat Pilates flow to strengthen deep core, glutes, and posture—add 3 kg dumbbells for arm pulses."
+      },
+      {
+        id: "w3",
+        category: "Yoga",
+        title: "35 min Yoga + Pilates Total Body Fusion",
+        duration: "38 min",
+        energyMin: 4,
+        videoId: "j36_EalLvGM",
+        url: "https://www.youtube.com/watch?v=j36_EalLvGM",
+        moveKey: "catcow",
+        desc: "Dynamic Surya Namaskar flow blended with controlled Pilates toning for stamina and flexibility."
+      },
+      {
+        id: "w4",
+        category: "Yoga",
+        title: "Gentle Restorative & Cycle Relief Yoga",
+        duration: "18 min",
+        energyMin: 1,
+        videoId: "h1Tlm4UW-sU",
+        url: "https://www.youtube.com/watch?v=h1Tlm4UW-sU",
+        moveKey: "catcow",
+        desc: "Soothing hip-openers, Cat-Cow, and Butterfly stretches ideal for low-energy or menstrual days."
+      },
+      {
+        id: "w5",
+        category: "Pilates",
+        title: "40 min At-Home Full Body Mat Pilates",
+        duration: "40 min",
+        energyMin: 4,
+        videoId: "jiXXtpHxsRo",
+        url: "https://www.youtube.com/watch?v=jiXXtpHxsRo",
+        moveKey: "press",
+        desc: "Complete mat Pilates session building muscular endurance at a steady pace."
+      }
+    ];
+
+    const ANIMATED_MOVES = {
+      squat: {
+        title: "3 kg Dumbbell Goblet Squat",
+        cue: "Hold one 3 kg dumbbell at chest · Chest proud · 3 sets × 12 reps",
+        animClass: "anim-squat"
+      },
+      dance: {
+        title: "Rhythmic Side-Step & Arm Flow",
+        cue: "Step wide side-to-side · Keep knees soft · Engage core & arms to the beat",
+        animClass: "anim-dance"
+      },
+      bridge: {
+        title: "Pilates Glute Bridge (3 kg on Hips)",
+        cue: "Rest 3 kg dumbbell across hip crease · Squeeze glutes · 3 sets × 15 reps",
+        animClass: "anim-bridge"
+      },
+      press: {
+        title: "3 kg Alternating Shoulder & Core Press",
+        cue: "Brace core · Press 3 kg dumbbells smoothly · 3 sets × 10 reps/side",
+        animClass: "anim-press"
+      },
+      catcow: {
+        title: "Yoga Cat-Cow Spinal Flow",
+        cue: "Inhale arch spine gently · Exhale round back · 8 slow breaths",
+        animClass: "anim-catcow"
+      }
+    };
+
+    const BASE_MEAL_OPTIONS = {
+      Breakfast: [
+        { name: "2 Ragi Dosas + Sambar & Mint Chutney", tag: "Vegetarian", kcal: 360, protein: 14, note: "High-calcium finger millet with lentil protein." },
+        { name: "2 Masala Boiled Eggs + 1 Multigrain Toast + Papaya", tag: "Coastal / Egg", kcal: 340, protein: 18, note: "Steady morning protein & digestive enzymes." },
+        { name: "Moong Dal Chilla (2) stuffed with Grated Paneer", tag: "Vegetarian", kcal: 390, protein: 22, note: "High-protein savory Indian pancake." }
+      ],
+      Lunch: [
+        { name: "1 Cup Red Ukda Rice + Goan Fish Curry + Cabbage Bhaji", tag: "Coastal Goan", kcal: 480, protein: 28, note: "Traditional Goan balanced thali with omega-3s & fiber." },
+        { name: "2 Jowar Rotis + Paneer Bhurji + Cucumber Kosambari", tag: "Vegetarian", kcal: 470, protein: 25, note: "Gluten-free sorghum roti paired with high-protein paneer." },
+        { name: "Brown Rice + Dal Tadka + Stir-Fried Bhindi & Dahi", tag: "Vegetarian", kcal: 450, protein: 19, note: "Classic home-style comfort meal with probiotics." }
+      ],
+      Snack: [
+        { name: "1 Bowl Roasted Makhana + Jeera Chaas (Buttermilk)", tag: "Vegetarian", kcal: 180, protein: 8, note: "Light, crunchy afternoon snack that curbs cravings." },
+        { name: "Sprouted Moong Chaat with Lemon, Tomato & Pomegranate", tag: "Vegetarian", kcal: 210, protein: 12, note: "Fresh fiber & plant protein boost." },
+        { name: "5 Soaked Almonds + 2 Walnuts + Cinnamon Green Tea", tag: "Vegetarian", kcal: 170, protein: 5, note: "Healthy fats for afternoon focus." }
+      ],
+      Dinner: [
+        { name: "Grilled Kingfish / Mackerel + Stir-Fried Veggies + Small Dal", tag: "Coastal Goan", kcal: 440, protein: 30, note: "Light, high-protein coastal dinner for restful sleep." },
+        { name: "1 Whole-Wheat Phulka + Palak Paneer + Roasted Papad", tag: "Vegetarian", kcal: 430, protein: 22, note: "Iron-rich spinach and cottage cheese." },
+        { name: "Vegetable Oats & Moong Khichdi with 1 tsp Ghee + Curd", tag: "Vegetarian", kcal: 410, protein: 18, note: "Easy-to-digest evening comfort meal." }
+      ]
+    };
+
+    const DEFAULT_WEEKLY_PATTERN = [
+      { focus: "Calisthenics + 3kg", category: "Calisthenics", duration: "25 min", activity: "3kg Goblet Squats & Lunges" },
+      { focus: "Yoga Flow", category: "Yoga", duration: "30 min", activity: "Surya Namaskar & Hip Openers" },
+      { focus: "Mat Pilates + 3kg", category: "Pilates", duration: "25 min", activity: "Core stability & weighted arm pulses" },
+      { focus: "💃 Dance Cardio", category: "Dance", duration: "30 min", activity: "Upbeat rhythmic cardio steps" },
+      { focus: "Calisthenics Lower", category: "Calisthenics", duration: "25 min", activity: "Wall sits, bridges & calf raises" },
+      { focus: "Yoga & Pilates", category: "Pilates", duration: "35 min", activity: "Total body fusion flow" },
+      { focus: "Rest & Legs-Up-Wall", category: "Recovery", duration: "15 min", activity: "Viparita Karani & gentle stretch" }
+    ];
+
+    const STREAK_BADGES_CONFIG = [
+      { id: "b1", days: 1, icon: "🌱", title: "Spark of Intention", desc: "Completed your first active MoveWell check-in." },
+      { id: "b3", days: 3, icon: "🔥", title: "Three-Day Momentum", desc: "Built rhythm with yoga, pilates, or calisthenics." },
+      { id: "b7", days: 7, icon: "🥈", title: "Week One Champion", desc: "A full week of movement, hydration, and Indian thali balance." },
+      { id: "b10", days: 10, icon: "🌸", title: "PCOS Harmony", desc: "Honored your energy and cycle with gentle consistency." },
+      { id: "b14", days: 14, icon: "🥇", title: "Fortnight Power", desc: "Two full weeks conquered. Energy and strength are rising!" },
+      { id: "b21", days: 21, icon: "👑", title: "Habit Rewired", desc: "Neuroplasticity milestone. Healthy lifestyle is second nature." },
+      { id: "b28", days: 28, icon: "💎", title: "MoveWell Legend", desc: "Completed all 28 days of your adaptive personal challenge!" }
+    ];
+
+    function createDefault28DaySchedule() {
+      const arr = [];
+      for (let day = 1; day <= 28; day++) {
+        const pat = DEFAULT_WEEKLY_PATTERN[(day - 1) % 7];
+        arr.push({
+          day,
+          focus: pat.focus,
+          category: pat.category,
+          duration: pat.duration,
+          activity: pat.activity,
+          notes: day % 7 === 0 ? "Restorative evening + meal prep for the week." : "Keep core engaged and maintain smooth nasal breathing.",
+          completed: day <= 3
+        });
+      }
+      return arr;
+    }
+
+    // ==================== STATE MANAGEMENT ====================
+    const STORAGE_KEY = "movewell_sanjana_v4";
+
+    function loadInitialState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch(e) {
+          console.error("Failed to parse state", e);
+        }
+      }
+      return {
+        energy: 3,
+        cycle: "Balanced",
+        streak: 3,
+        bestStreak: 7,
+        streakFreezes: 2,
+        lastStreakDate: new Date().toISOString().split("T")[0],
+        streakHistory: [true, true, true, false, false, false, false],
+        startWeight: 66.0,
+        currentWeight: 64.0,
+        goalWeight: 58.0,
+        steps: 4500,
+        sleep: 7.5,
+        water: 5,
+        selectedMeals: { Breakfast: 0, Lunch: 0, Snack: 0, Dinner: 0 },
+        checkedMeals: { Breakfast: false, Lunch: false, Snack: false, Dinner: false },
+        customWorkouts: [],
+        customMeals: { Breakfast: [], Lunch: [], Snack: [], Dinner: [] },
+        schedule28: createDefault28DaySchedule(),
+        weeklyPattern: DEFAULT_WEEKLY_PATTERN,
+        weeklyNotes: "Feeling more consistent with hydration! The 10-minute post-meal walks help avoid post-lunch sluggishness."
+      };
+    }
+
+    let state = loadInitialState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getAllWorkouts() {
+      return [...(state.customWorkouts || []), ...BASE_WORKOUT_LIBRARY];
+    }
+
+    function getMealsForSlot(slot) {
+      return [...(state.customMeals?.[slot] || []), ...BASE_MEAL_OPTIONS[slot]];
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return "";
+      const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+      const match = url.match(regExp);
+      return match ? match[1] : "";
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      ["today", "studio", "meals", "roadmap", "summary"].forEach(t => {
+        const sec = document.getElementById(`view-${t}`);
+        if (sec) sec.classList.toggle("hidden", t !== tabName);
+        const btn = document.getElementById(`nav-${t}`);
+        if (btn) {
+          if (t === tabName) {
+            btn.className = "tab-active px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition";
+          } else {
+            btn.className = "bg-white border border-[#EAE4DC] text-[#1E2421] px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition hover:bg-[#F3EFE9]";
+          }
+        }
+      });
+      if (tabName === "summary") {
+        renderWeeklySummary();
+      }
+    }
+
+    // ==================== STREAK INTERFACE & GAMIFICATION ====================
+    function renderStreakInterface() {
+      const s = state.streak || 0;
+      const best = state.bestStreak || s;
+
+      // Header Badge
+      document.getElementById("streakBadge").textContent = `${s} Day Streak`;
+
+      // Hero Card Counters
+      document.getElementById("streakCountHero").textContent = s;
+      document.getElementById("bestStreakDisplay").textContent = `${best} Days 🏆`;
+      document.getElementById("streakFreezeDisplay").textContent = `${state.streakFreezes || 2} Freezes 🛡️`;
+
+      // Encouragement text
+      const encText = document.getElementById("streakEncouragementText");
+      const statusBadge = document.getElementById("streakStatusBadge");
+      if (s >= 7) {
+        statusBadge.textContent = "Unstoppable! 🔥🔥";
+        statusBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1B4D3E] text-white";
+        encText.textContent = "Incredible momentum! You have conquered a full week of consistent self-care.";
+      } else if (s >= 3) {
+        statusBadge.textContent = "On Fire! 🔥";
+        statusBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FDF0EC] text-[#B85435] border border-[#F5D5CA]";
+        encText.textContent = "You're in your peak habit zone, Sanjana! Keep your rhythm alive today.";
+      } else {
+        statusBadge.textContent = "Spark Starting 🌱";
+        statusBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#1B4D3E]";
+        encText.textContent = "Every single active choice sparks long-term hormonal balance.";
+      }
+
+      // Next Milestone Calculation
+      const nextBadge = STREAK_BADGES_CONFIG.find(b => b.days > s) || STREAK_BADGES_CONFIG[STREAK_BADGES_CONFIG.length - 1];
+      const prevTarget = s >= nextBadge.days ? nextBadge.days : (STREAK_BADGES_CONFIG.filter(b => b.days <= s).pop()?.days || 0);
+      const totalSpan = Math.max(1, nextBadge.days - prevTarget);
+      const currentProgress = Math.max(0, s - prevTarget);
+      const pct = Math.min(100, Math.round((s / nextBadge.days) * 100));
+
+      document.getElementById("streakNextMilestoneText").innerHTML = `Next Reward: <strong>${nextBadge.icon} ${nextBadge.title}</strong> (${s}/${nextBadge.days} days)`;
+      document.getElementById("streakProgressBar").style.width = `${pct}%`;
+
+      // 7-Day Rolling Day Chips Grid
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const grid = document.getElementById("streakWeekChipsGrid");
+      grid.innerHTML = "";
+
+      const history = state.streakHistory || [true, true, true, false, false, false, false];
+
+      days.forEach((dayName, idx) => {
+        const isActive = history[idx];
+        const isToday = idx === 2; // Simulated active Wednesday
+        const chip = document.createElement("button");
+        chip.onclick = () => toggleStreakHistoryDay(idx);
+        chip.title = `Click to toggle ${dayName}`;
+        chip.className = `p-2 rounded-2xl border text-center transition flex flex-col items-center justify-between min-h-[58px] ${
+          isActive
+            ? "bg-[#1B4D3E] text-white border-[#1B4D3E] shadow-xs"
+            : isToday
+            ? "bg-[#FDF0EC] border-[#D97757] text-[#1E2421]"
+            : "bg-white text-[#5F6B65] border-[#EAE4DC] hover:border-[#1B4D3E]"
+        }`;
+
+        chip.innerHTML = `
+          <span class="text-[10px] font-bold ${isActive ? 'text-emerald-100' : isToday ? 'text-[#D97757]' : 'text-[#5F6B65]'}">${dayName}</span>
+          <span class="text-sm mt-0.5">${isActive ? '🔥' : isToday ? '⚪' : '○'}</span>
+        `;
+        grid.appendChild(chip);
+      });
+
+      // Update Badges Modal Spotlight
+      document.getElementById("modalStreakHighlight").textContent = `${s} Days Active Streak`;
+    }
+
+    function toggleStreakHistoryDay(idx) {
+      if (!state.streakHistory) state.streakHistory = [true, true, true, false, false, false, false];
+      state.streakHistory[idx] = !state.streakHistory[idx];
+      // Recalculate streak
+      const activeCount = state.streakHistory.filter(Boolean).length;
+      state.streak = activeCount;
+      if (state.streak > (state.bestStreak || 0)) {
+        state.bestStreak = state.streak;
+      }
+      saveState();
+      renderStreakInterface();
+      if (state.streakHistory[idx]) launchConfetti();
+    }
+
+    function checkInStreakToday() {
+      state.streak = (state.streak || 0) + 1;
+      if (state.streak > (state.bestStreak || 0)) {
+        state.bestStreak = state.streak;
+      }
+      if (!state.streakHistory) state.streakHistory = [true, true, true, false, false, false, false];
+      state.streakHistory[2] = true; // Mark today done
+
+      saveState();
+      renderStreakInterface();
+
+      const btn = document.getElementById("checkInStreakBtn");
+      btn.innerHTML = "<span>✓</span> Checked In!";
+      btn.className = "bg-[#1B4D3E] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-xs flex items-center justify-center gap-1.5";
+
+      launchConfetti();
+    }
+
+    // Badges Modal
+    function openBadgesModal() {
+      const grid = document.getElementById("badgesGrid");
+      grid.innerHTML = "";
+      const s = state.streak || 0;
+
+      STREAK_BADGES_CONFIG.forEach(badge => {
+        const unlocked = s >= badge.days;
+        const card = document.createElement("div");
+        card.onclick = () => {
+          if (unlocked) launchConfetti();
+        };
+        card.className = `p-3.5 rounded-2xl border text-center transition flex flex-col items-center justify-between min-h-[140px] cursor-pointer ${
+          unlocked
+            ? "bg-gradient-to-b from-[#FAF8F5] to-white border-[#D97757]/40 shadow-xs hover:border-[#D97757]"
+            : "bg-[#FAF8F5]/60 border-[#EAE4DC] opacity-60"
+        }`;
+
+        card.innerHTML = `
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl ${
+            unlocked ? 'bg-gradient-to-tr from-[#FAF8F5] to-[#FDF0EC] border border-[#F5D5CA] shadow-inner' : 'bg-gray-100 text-gray-400'
+          }">
+            ${badge.icon}
+          </div>
+          <div>
+            <h5 class="font-bold text-xs mt-2 text-[#1E2421]">${badge.title}</h5>
+            <p class="text-[10px] text-[#5F6B65] mt-0.5 leading-snug">${badge.desc}</p>
+          </div>
+          <span class="text-[10px] font-extrabold mt-2 px-2 py-0.5 rounded-full ${
+            unlocked ? 'bg-[#E8F3EE] text-[#1B4D3E]' : 'bg-[#FAF8F5] text-[#5F6B65]'
+          }">
+            ${unlocked ? 'Unlocked ✓' : `${badge.days} Days Target`}
+          </span>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById("badgesModal").classList.remove("hidden");
+    }
+
+    function closeBadgesModal() {
+      document.getElementById("badgesModal").classList.add("hidden");
+    }
+
+    // ==================== ENERGY & WORKOUT RECOMMENDATION ====================
+    function updateEnergy(val) {
+      state.energy = parseInt(val, 10);
+      saveState();
+      renderRecommendation();
+    }
+
+    function updateState(key, val) {
+      state[key] = val;
+      saveState();
+      renderRecommendation();
+    }
+
+    function renderRecommendation() {
+      const e = state.energy;
+      const cycle = state.cycle;
+      document.getElementById("energySlider").value = e;
+      document.getElementById("cycleSelect").value = cycle;
+
+      const labels = {
+        1: "1 / 5 — Exhausted",
+        2: "2 / 5 — Low Energy",
+        3: "3 / 5 — Steady",
+        4: "4 / 5 — Strong",
+        5: "5 / 5 — Dance & Power"
+      };
+      document.getElementById("energyLabel").textContent = labels[e];
+
+      let rec = BASE_WORKOUT_LIBRARY[0];
+      if (e <= 2 || cycle === "Menstrual") {
+        rec = BASE_WORKOUT_LIBRARY.find(w => w.id === "w4");
+        document.getElementById("durationBadge").textContent = "15–20 min Gentle Flow";
+      } else if (e === 3) {
+        rec = cycle === "Luteal" ? BASE_WORKOUT_LIBRARY.find(w => w.id === "w2") : BASE_WORKOUT_LIBRARY.find(w => w.id === "w1");
+        document.getElementById("durationBadge").textContent = "20–25 min Balanced";
+      } else if (e === 4) {
+        rec = BASE_WORKOUT_LIBRARY.find(w => w.id === "w3");
+        document.getElementById("durationBadge").textContent = "35–40 min Fusion";
+      } else {
+        rec = BASE_WORKOUT_LIBRARY.find(w => w.id === "w6");
+        document.getElementById("durationBadge").textContent = "30 min Dance Sculpt";
+      }
+
+      document.getElementById("recCategoryBadge").textContent = rec.category;
+      document.getElementById("recDuration").textContent = rec.duration;
+      document.getElementById("recTitle").textContent = rec.title;
+      document.getElementById("recReason").textContent = rec.desc;
+      window.currentRecommended = rec;
+    }
+
+    function openRecommendedWorkout() {
+      if (window.currentRecommended) {
+        loadVideo(window.currentRecommended);
+      }
+      switchTab("studio");
+    }
+
+    function markWorkoutComplete() {
+      state.streak = (state.streak || 0) + 1;
+      if (state.streak > (state.bestStreak || 0)) {
+        state.bestStreak = state.streak;
+      }
+      const nextPending = state.schedule28.find(d => !d.completed);
+      if (nextPending) {
+        nextPending.completed = true;
+      }
+      saveState();
+      renderStreakInterface();
+      const btn = document.getElementById("completeTodayBtn");
+      btn.textContent = "Completed Today ✓";
+      renderRoadmap();
+      launchConfetti();
+    }
+
+    // ==================== HABITS: WEIGHT, STEPS, SLEEP & WATER ====================
+    function renderHabits() {
+      const start = parseFloat(state.startWeight);
+      const curr = parseFloat(state.currentWeight);
+      const goal = parseFloat(state.goalWeight);
+      const totalToLose = Math.max(0.1, start - goal);
+      const lostSoFar = Math.max(0, start - curr);
+      const pct = Math.min(100, Math.max(0, Math.round((lostSoFar / totalToLose) * 100)));
+      const rem = Math.max(0, curr - goal).toFixed(1);
+
+      document.getElementById("currentWeightDisplay").textContent = `${curr.toFixed(1)} kg`;
+      document.getElementById("goalWeightDisplay").textContent = `${goal.toFixed(1)} kg`;
+      document.getElementById("startWeightDisplay").textContent = start.toFixed(1);
+      document.getElementById("weightAchievementText").textContent = `Achievement so far: ${lostSoFar.toFixed(1)} kg lost (${pct}% of goal)`;
+      document.getElementById("weightProgressBar").style.width = `${pct}%`;
+      document.getElementById("remainingWeightText").textContent = `${rem} kg to go`;
+
+      document.getElementById("stepsDisplay").textContent = state.steps.toLocaleString();
+      const stepPct = Math.min(100, Math.round((state.steps / 8000) * 100));
+      document.getElementById("stepsProgressBar").style.width = `${stepPct}%`;
+
+      document.getElementById("sleepDisplay").textContent = state.sleep.toFixed(1);
+      const sleepBadge = document.getElementById("sleepBadge");
+      if (state.sleep >= 7.5) {
+        sleepBadge.textContent = "Target Met ✓";
+        sleepBadge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#E8F3EE] text-[#1B4D3E]";
+      } else {
+        sleepBadge.textContent = "Aim for 7.5+ hrs";
+        sleepBadge.className = "text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#FDF0EC] text-[#B85435]";
+      }
+
+      document.getElementById("waterCountText").textContent = `${state.water} / 8 Glasses (${(state.water * 0.25).toFixed(2)} L)`;
+      const grid = document.getElementById("waterGlassesGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 8; i++) {
+        const filled = i <= state.water;
+        const btn = document.createElement("button");
+        btn.onclick = () => { state.water = i; saveState(); renderHabits(); };
+        btn.className = `h-10 rounded-xl border text-xs font-bold transition ${filled ? "bg-[#1B4D3E] text-white border-[#1B4D3E]" : "bg-[#FAF8F5] text-[#5F6B65] border-[#EAE4DC]"}`;
+        btn.textContent = filled ? "💧" : i;
+        grid.appendChild(btn);
+      }
+    }
+
+    function toggleWeightEdit() {
+      const box = document.getElementById("weightEditBox");
+      box.classList.toggle("hidden");
+      document.getElementById("inputStartWeight").value = state.startWeight;
+      document.getElementById("inputCurrentWeight").value = state.currentWeight;
+      document.getElementById("inputGoalWeight").value = state.goalWeight;
+    }
+
+    function saveWeightGoal() {
+      const s = parseFloat(document.getElementById("inputStartWeight").value);
+      const c = parseFloat(document.getElementById("inputCurrentWeight").value);
+      const g = parseFloat(document.getElementById("inputGoalWeight").value);
+      if (!isNaN(s) && !isNaN(c) && !isNaN(g)) {
+        state.startWeight = s;
+        state.currentWeight = c;
+        state.goalWeight = g;
+        saveState();
+        renderHabits();
+        toggleWeightEdit();
+        launchConfetti();
+      }
+    }
+
+    function addSteps(amount) {
+      state.steps += amount;
+      saveState();
+      renderHabits();
+      if (state.steps >= 8000 && state.steps - amount < 8000) launchConfetti();
+    }
+
+    function adjustSleep(delta) {
+      state.sleep = Math.min(12, Math.max(4, state.sleep + delta));
+      saveState();
+      renderHabits();
+    }
+
+    // ==================== 10-MINUTE POST-MEAL WALK TIMER ====================
+    let walkSeconds = 600;
+    let walkTimerId = null;
+
+    function toggleWalkTimer() {
+      const btn = document.getElementById("walkTimerBtn");
+      if (walkTimerId) {
+        clearInterval(walkTimerId);
+        walkTimerId = null;
+        btn.textContent = "Resume";
+      } else {
+        btn.textContent = "Pause";
+        walkTimerId = setInterval(() => {
+          walkSeconds--;
+          if (walkSeconds <= 0) {
+            clearInterval(walkTimerId);
+            walkTimerId = null;
+            walkSeconds = 600;
+            btn.textContent = "Done!";
+            addSteps(1000);
+            launchConfetti();
+          }
+          const m = String(Math.floor(walkSeconds / 60)).padStart(2, "0");
+          const s = String(walkSeconds % 60).padStart(2, "0");
+          document.getElementById("walkTimerDisplay").textContent = `${m}:${s}`;
+        }, 1000);
+      }
+    }
+
+    // ==================== CUSTOM WORKOUT FORM & VIDEO STUDIO ====================
+    let currentWorkoutFilter = "All";
+
+    function toggleCustomWorkoutForm() {
+      document.getElementById("customWorkoutFormBox").classList.toggle("hidden");
+    }
+
+    function saveCustomWorkout() {
+      const title = document.getElementById("cwTitle").value.trim();
+      if (!title) {
+        alert("Please enter a workout title.");
+        return;
+      }
+      const category = document.getElementById("cwCategory").value;
+      const duration = document.getElementById("cwDuration").value.trim() || "20 min";
+      const rawUrl = document.getElementById("cwUrl").value.trim();
+      const videoId = extractYouTubeId(rawUrl);
+      const desc = document.getElementById("cwDesc").value.trim() || "Custom saved routine.";
+
+      const moveMap = { Dance: "dance", Calisthenics: "squat", Pilates: "bridge", Yoga: "catcow" };
+      const newWorkout = {
+        id: "cw_" + Date.now(),
+        isCustom: true,
+        category,
+        title,
+        duration,
+        videoId,
+        url: rawUrl || "https://www.youtube.com/@movewithagnes",
+        moveKey: moveMap[category] || "squat",
+        desc
+      };
+
+      if (!state.customWorkouts) state.customWorkouts = [];
+      state.customWorkouts.unshift(newWorkout);
+      saveState();
+
+      document.getElementById("cwTitle").value = "";
+      document.getElementById("cwDuration").value = "";
+      document.getElementById("cwUrl").value = "";
+      document.getElementById("cwDesc").value = "";
+      toggleCustomWorkoutForm();
+
+      renderVideoCards(currentWorkoutFilter);
+      loadVideo(newWorkout);
+      launchConfetti();
+    }
+
+    function deleteCustomWorkout(event, id) {
+      event.stopPropagation();
+      state.customWorkouts = (state.customWorkouts || []).filter(w => w.id !== id);
+      saveState();
+      renderVideoCards(currentWorkoutFilter);
+    }
+
+    function renderVideoCards(filter = "All") {
+      currentWorkoutFilter = filter;
+      const grid = document.getElementById("videoCardsGrid");
+      grid.innerHTML = "";
+      const all = getAllWorkouts();
+      let list = all;
+      if (filter === "Custom") {
+        list = all.filter(w => w.isCustom);
+      } else if (filter !== "All") {
+        list = all.filter(w => w.category === filter);
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-[#5F6B65] bg-[#FAF8F5] rounded-2xl border border-dashed border-[#EAE4DC]">No workouts in this filter yet. Click <strong>+ Add Custom Workout</strong> above to save your own!</div>`;
+        return;
+      }
+
+      list.forEach(w => {
+        const card = document.createElement("div");
+        card.className = "p-4 rounded-2xl border border-[#EAE4DC] bg-[#FAF8F5] hover:border-[#1B4D3E] transition cursor-pointer flex flex-col justify-between gap-2";
+        card.onclick = () => loadVideo(w);
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${w.category === 'Dance' ? 'bg-[#FDF0EC] text-[#B85435]' : 'bg-[#E8F3EE] text-[#1B4D3E]'}">${w.category === 'Dance' ? '💃 Dance' : w.category}</span>
+                ${w.isCustom ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1E2421] text-white">★ Custom</span>' : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-[#5F6B65]">${w.duration}</span>
+                ${w.isCustom ? `<button onclick="deleteCustomWorkout(event, '${w.id}')" title="Delete custom workout" class="text-xs text-red-600 hover:underline font-bold">✕</button>` : ''}
+              </div>
+            </div>
+            <h4 class="font-bold text-sm text-[#1E2421] mt-2">${w.title}</h4>
+            <p class="text-xs text-[#5F6B65] mt-1">${w.desc}</p>
+          </div>
+          <span class="text-xs font-bold text-[#D97757] mt-1">${w.videoId ? '▶ Play Video & Form Guide' : '⏱ Load Routine & Interval Timer'}</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterWorkouts(cat) {
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        const active = btn.textContent.includes(cat) || (cat === "All" && btn.textContent === "All Mix");
+        btn.className = active
+          ? "filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1B4D3E] text-white"
+          : "filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FAF8F5] border border-[#EAE4DC]";
+      });
+      renderVideoCards(cat);
+    }
+
+    function loadVideo(w) {
+      document.getElementById("activeVideoTitle").textContent = w.title;
+      document.getElementById("youtubeFallbackLink").href = w.url;
+
+      const playerWrap = document.getElementById("videoPlayerWrapper");
+      const customBanner = document.getElementById("customRoutineBanner");
+
+      if (w.videoId) {
+        playerWrap.classList.remove("hidden");
+        customBanner.classList.add("hidden");
+        document.getElementById("workoutIframe").src = `https://www.youtube-nocookie.com/embed/${w.videoId}`;
+      } else {
+        playerWrap.classList.add("hidden");
+        customBanner.classList.remove("hidden");
+        document.getElementById("customRoutineBannerTitle").textContent = `${w.title} (${w.duration})`;
+        document.getElementById("customRoutineBannerDesc").textContent = w.desc;
+      }
+
+      if (w.moveKey) {
+        document.getElementById("animMoveSelect").value = w.moveKey;
+        changeAnimatedMove(w.moveKey);
+      }
+    }
+
+    function changeAnimatedMove(key) {
+      const m = ANIMATED_MOVES[key] || ANIMATED_MOVES.squat;
+      document.getElementById("animMoveTitle").textContent = m.title;
+      document.getElementById("animCueText").textContent = m.cue;
+      const grp = document.getElementById("svgFigureGroup");
+      grp.setAttribute("class", m.animClass);
+    }
+
+    // Interval Timer
+    let intervalSec = 40;
+    let isRest = false;
+    let intervalId = null;
+
+    function toggleIntervalTimer() {
+      const btn = document.getElementById("intervalStartBtn");
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+        btn.textContent = "Resume";
+      } else {
+        btn.textContent = "Pause";
+        intervalId = setInterval(() => {
+          intervalSec--;
+          if (intervalSec <= 0) {
+            isRest = !isRest;
+            intervalSec = isRest ? 20 : 40;
+            document.getElementById("intervalPhaseLabel").textContent = isRest ? "REST & BREATHE (20s)" : "WORK INTERVAL (40s)";
+          }
+          document.getElementById("intervalClock").textContent = `00:${String(intervalSec).padStart(2, "0")}`;
+        }, 1000);
+      }
+    }
+
+    function resetIntervalTimer() {
+      clearInterval(intervalId);
+      intervalId = null;
+      isRest = false;
+      intervalSec = 40;
+      document.getElementById("intervalStartBtn").textContent = "Start";
+      document.getElementById("intervalPhaseLabel").textContent = "WORK INTERVAL (40s)";
+      document.getElementById("intervalClock").textContent = "00:40";
+    }
+
+    // ==================== MEAL SWAPPER & CUSTOM MEAL FORM ====================
+    function toggleCustomMealForm() {
+      document.getElementById("customMealFormBox").classList.toggle("hidden");
+    }
+
+    function saveCustomMeal() {
+      const slot = document.getElementById("cmSlot").value;
+      const name = document.getElementById("cmName").value.trim();
+      if (!name) {
+        alert("Please enter a dish name.");
+        return;
+      }
+      const tag = document.getElementById("cmTag").value;
+      const kcal = parseInt(document.getElementById("cmKcal").value, 10) || 380;
+      const protein = parseInt(document.getElementById("cmProtein").value, 10) || 18;
+      const note = document.getElementById("cmNote").value.trim() || "Custom saved homemade Indian dish.";
+
+      const newMeal = {
+        id: "cm_" + Date.now(),
+        isCustom: true,
+        name,
+        tag,
+        kcal,
+        protein,
+        note
+      };
+
+      if (!state.customMeals) state.customMeals = { Breakfast: [], Lunch: [], Snack: [], Dinner: [] };
+      if (!state.customMeals[slot]) state.customMeals[slot] = [];
+      state.customMeals[slot].unshift(newMeal);
+      state.selectedMeals[slot] = 0;
+      saveState();
+
+      document.getElementById("cmName").value = "";
+      document.getElementById("cmKcal").value = "";
+      document.getElementById("cmProtein").value = "";
+      document.getElementById("cmNote").value = "";
+      toggleCustomMealForm();
+
+      renderMeals();
+      launchConfetti();
+    }
+
+    function deleteCustomMeal(slot, mealId) {
+      if (state.customMeals?.[slot]) {
+        state.customMeals[slot] = state.customMeals[slot].filter(m => m.id !== mealId);
+        state.selectedMeals[slot] = 0;
+        saveState();
+        renderMeals();
+      }
+    }
+
+    function renderMeals() {
+      const grid = document.getElementById("mealSlotsGrid");
+      grid.innerHTML = "";
+      let totalCals = 0;
+      let totalProt = 0;
+      let checkedCount = 0;
+
+      Object.keys(BASE_MEAL_OPTIONS).forEach(slot => {
+        const options = getMealsForSlot(slot);
+        const idx = (state.selectedMeals[slot] || 0) % options.length;
+        const meal = options[idx];
+        const isDone = state.checkedMeals[slot];
+        totalCals += meal.kcal;
+        totalProt += meal.protein;
+        if (isDone) checkedCount++;
+
+        const card = document.createElement("div");
+        card.className = `rounded-3xl border p-5 transition ${isDone ? "bg-[#E8F3EE]/60 border-[#2D6A4F]" : "bg-white border-[#EAE4DC]"} shadow-sm flex flex-col justify-between gap-3`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#2D6A4F]">${slot}</span>
+                <span class="text-[10px] text-[#5F6B65]">(${idx + 1}/${options.length})</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${meal.isCustom ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1E2421] text-white">★ Custom</span>' : ''}
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#EAE4DC]">${meal.tag}</span>
+                ${meal.isCustom ? `<button onclick="deleteCustomMeal('${slot}', '${meal.id}')" title="Delete custom meal" class="text-xs text-red-600 font-bold ml-1">✕</button>` : ''}
+              </div>
+            </div>
+            <h3 class="text-base font-bold text-[#1E2421] mt-2">${meal.name}</h3>
+            <p class="text-xs text-[#5F6B65] mt-1">${meal.note}</p>
+            <div class="flex gap-3 mt-2 text-xs font-semibold text-[#1B4D3E]">
+              <span>~${meal.kcal} kcal</span>
+              <span>•</span>
+              <span>${meal.protein}g Protein</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-[#F2EDE6]">
+            <button onclick="swapMeal('${slot}')" class="text-xs font-bold text-[#D97757] hover:underline">
+              ↻ Swap Meal (${options.length} options)
+            </button>
+            <button onclick="toggleMealDone('${slot}')" class="text-xs font-semibold px-3 py-1.5 rounded-xl ${isDone ? "bg-[#1B4D3E] text-white" : "bg-[#FAF8F5] border border-[#EAE4DC] text-[#1E2421] hover:bg-[#F2EDE6]"}">
+              ${isDone ? "Logged ✓" : "Mark Eaten"}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById("totalMealCals").textContent = `~${totalCals.toLocaleString()} kcal`;
+      document.getElementById("totalMealProtein").textContent = `${totalProt}g Protein`;
+      document.getElementById("mealsCheckedCount").textContent = `${checkedCount} / 4 Done`;
+    }
+
+    function swapMeal(slot) {
+      const total = getMealsForSlot(slot).length;
+      state.selectedMeals[slot] = ((state.selectedMeals[slot] || 0) + 1) % total;
+      saveState();
+      renderMeals();
+    }
+
+    function toggleMealDone(slot) {
+      state.checkedMeals[slot] = !state.checkedMeals[slot];
+      saveState();
+      renderMeals();
+      if (state.checkedMeals[slot]) launchConfetti();
+    }
+
+    // ==================== 28-DAY ROADMAP & CUSTOM SCHEDULE EDITING ====================
+    function renderRoadmap() {
+      const grid = document.getElementById("roadmapGrid");
+      grid.innerHTML = "";
+      const completedCount = state.schedule28.filter(d => d.completed).length;
+      document.getElementById("roadmapProgressCount").textContent = completedCount;
+
+      state.schedule28.forEach((item, index) => {
+        const card = document.createElement("div");
+        card.className = `p-3.5 rounded-2xl border text-left transition flex flex-col justify-between min-h-[120px] ${
+          item.completed
+            ? "bg-[#1B4D3E] text-white border-[#1B4D3E] shadow-sm"
+            : "bg-[#FAF8F5] text-[#1E2421] border-[#EAE4DC] hover:border-[#2D6A4F]"
+        }`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-extrabold ${item.completed ? 'text-emerald-200' : 'text-[#2D6A4F]'}">Day ${item.day}</span>
+              <button onclick="toggleDayCompleted(${index})" title="Toggle Done" class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold transition ${
+                item.completed ? 'bg-white text-[#1B4D3E]' : 'border border-[#C8BFB3] text-transparent hover:border-[#1B4D3E]'
+              }">
+                ✓
+              </button>
+            </div>
+            <p class="font-bold text-xs mt-1 leading-snug line-clamp-1 ${item.completed ? 'text-white' : 'text-[#1E2421]'}">${item.focus}</p>
+            <p class="text-[10px] mt-0.5 ${item.completed ? 'text-emerald-100' : 'text-[#5F6B65]'}">${item.duration} · ${item.activity || item.category}</p>
+          </div>
+          <div class="flex items-center justify-between mt-2 pt-2 border-t ${item.completed ? 'border-white/20' : 'border-[#EAE4DC]'}">
+            <span class="text-[10px] ${item.completed ? 'text-emerald-200' : 'text-[#5F6B65]'}">Week ${Math.ceil(item.day / 7)}</span>
+            <button onclick="openEditDayModal(${index})" class="text-[11px] font-bold ${item.completed ? 'text-white hover:underline' : 'text-[#D97757] hover:underline'}">
+              ✎ Edit
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleDayCompleted(index) {
+      state.schedule28[index].completed = !state.schedule28[index].completed;
+      saveState();
+      renderRoadmap();
+      if (state.schedule28[index].completed) launchConfetti();
+    }
+
+    function openEditDayModal(index) {
+      const item = state.schedule28[index];
+      document.getElementById("modalDayIndex").value = index;
+      document.getElementById("modalDayTitle").textContent = `Edit Day ${item.day}`;
+      document.getElementById("modalFocusInput").value = item.focus;
+      document.getElementById("modalCategoryInput").value = item.category || "Calisthenics";
+      document.getElementById("modalDurationInput").value = item.duration || "25 min";
+      document.getElementById("modalActivityInput").value = item.activity || "";
+      document.getElementById("modalNotesInput").value = item.notes || "";
+      document.getElementById("modalCompletedCheck").checked = !!item.completed;
+      document.getElementById("editDayModal").classList.remove("hidden");
+    }
+
+    function closeEditDayModal() {
+      document.getElementById("editDayModal").classList.add("hidden");
+    }
+
+    function saveDayModalChanges() {
+      const idx = parseInt(document.getElementById("modalDayIndex").value, 10);
+      const focus = document.getElementById("modalFocusInput").value.trim() || "Workout & Flow";
+      const category = document.getElementById("modalCategoryInput").value;
+      const duration = document.getElementById("modalDurationInput").value.trim() || "25 min";
+      const activity = document.getElementById("modalActivityInput").value.trim();
+      const notes = document.getElementById("modalNotesInput").value.trim();
+      const completed = document.getElementById("modalCompletedCheck").checked;
+
+      state.schedule28[idx] = {
+        ...state.schedule28[idx],
+        focus,
+        category,
+        duration,
+        activity,
+        notes,
+        completed
+      };
+
+      saveState();
+      renderRoadmap();
+      closeEditDayModal();
+      launchConfetti();
+    }
+
+    // Batch Weekly Pattern Modal
+    function openBatchScheduleModal() {
+      const box = document.getElementById("batchPatternInputs");
+      box.innerHTML = "";
+      const currentPat = state.weeklyPattern || DEFAULT_WEEKLY_PATTERN;
+
+      currentPat.forEach((pat, i) => {
+        const row = document.createElement("div");
+        row.className = "p-2.5 rounded-xl border border-[#EAE4DC] bg-[#FAF8F5] grid grid-cols-3 gap-2 items-center";
+        row.innerHTML = `
+          <span class="font-bold text-[#1E2421]">Day ${i + 1} (${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i]})</span>
+          <input type="text" id="patFocus_${i}" value="${pat.focus}" class="text-xs bg-white border border-[#EAE4DC] rounded-lg px-2 py-1.5 focus:outline-none col-span-2" />
+        `;
+        box.appendChild(row);
+      });
+      document.getElementById("batchPatternModal").classList.remove("hidden");
+    }
+
+    function closeBatchScheduleModal() {
+      document.getElementById("batchPatternModal").classList.add("hidden");
+    }
+
+    function applyBatchPattern() {
+      const newPattern = [];
+      for (let i = 0; i < 7; i++) {
+        const val = document.getElementById(`patFocus_${i}`).value.trim() || "Movement Flow";
+        let cat = "Calisthenics";
+        if (val.toLowerCase().includes("dance")) cat = "Dance";
+        else if (val.toLowerCase().includes("yoga")) cat = "Yoga";
+        else if (val.toLowerCase().includes("pilates")) cat = "Pilates";
+        else if (val.toLowerCase().includes("rest") || val.toLowerCase().includes("walk")) cat = "Recovery";
+
+        newPattern.push({
+          focus: val,
+          category: cat,
+          duration: cat === "Recovery" ? "15–20 min" : "25–30 min",
+          activity: val
+        });
+      }
+
+      state.weeklyPattern = newPattern;
+      for (let day = 1; day <= 28; day++) {
+        const pat = newPattern[(day - 1) % 7];
+        const old = state.schedule28[day - 1] || {};
+        state.schedule28[day - 1] = {
+          day,
+          focus: pat.focus,
+          category: pat.category,
+          duration: pat.duration,
+          activity: pat.activity,
+          notes: old.notes || "Followed personal 4-week custom cadence.",
+          completed: !!old.completed
+        };
+      }
+
+      saveState();
+      renderRoadmap();
+      closeBatchScheduleModal();
+      launchConfetti();
+    }
+
+    // ==================== WEEKLY SUMMARY & DATA BACKUP ====================
+    function renderWeeklySummary() {
+      const completedWorkouts = state.schedule28.filter(d => d.completed).length;
+      document.getElementById("sumWorkoutsDone").textContent = completedWorkouts;
+
+      const totalSteps = state.steps * 7;
+      document.getElementById("sumTotalSteps").textContent = `${(totalSteps / 1000).toFixed(1)}k`;
+
+      document.getElementById("sumAvgSleep").textContent = state.sleep.toFixed(1);
+
+      const lost = (parseFloat(state.startWeight) - parseFloat(state.currentWeight)).toFixed(1);
+      document.getElementById("sumWeightDiff").textContent = `${lost >= 0 ? '−' : '+'}${Math.abs(lost)}`;
+
+      const grade = completedWorkouts >= 5 ? "🌿 Golden Rhythm (92% Consistency)" : "🌱 Building Momentum (75% Consistency)";
+      document.getElementById("weeklyGradeBadge").textContent = grade;
+
+      document.getElementById("weeklyNotesInput").value = state.weeklyNotes || "";
+    }
+
+    function saveWeeklyNotes(val) {
+      state.weeklyNotes = val;
+      saveState();
+    }
+
+    function exportBackupData() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+      const downloadAnchor = document.createElement("a");
+      const dateStr = new Date().toISOString().split("T")[0];
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `MoveWell_Backup_${dateStr}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      launchConfetti();
+    }
+
+    function importBackupData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && (imported.startWeight || imported.schedule28)) {
+            state = imported;
+            saveState();
+            renderStreakInterface();
+            renderRecommendation();
+            renderHabits();
+            renderVideoCards();
+            renderMeals();
+            renderRoadmap();
+            renderWeeklySummary();
+            alert("Backup restored successfully!");
+            launchConfetti();
+          } else {
+            alert("Invalid backup file format.");
+          }
+        } catch (err) {
+          alert("Error parsing backup JSON file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetToDefaults() {
+      if (confirm("Are you sure you want to reset all MoveWell settings to default? Your custom entries will be removed.")) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = loadInitialState();
+        saveState();
+        renderStreakInterface();
+        renderRecommendation();
+        renderHabits();
+        renderVideoCards();
+        renderMeals();
+        renderRoadmap();
+        renderWeeklySummary();
+        alert("MoveWell reset to defaults.");
+      }
+    }
+
+    // ==================== CELEBRATION CONFETTI ====================
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#1B4D3E", "#D97757", "#52B788", "#E9C46A", "#F4A261"];
+      const particles = Array.from({ length: 48 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 12,
+        vy: (Math.random() - 0.7) * 12,
+        size: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 60
+      }));
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        particles.forEach(p => {
+          if (p.life > 0) {
+            active = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35;
+            p.life--;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          }
+        });
+        if (active) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    // ==================== INITIALIZE APP ====================
+    renderStreakInterface();
+    renderRecommendation();
+    renderHabits();
+    renderVideoCards();
+    renderMeals();
+    renderRoadmap();
+  </script>
+</body>
+</html>
